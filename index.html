@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>강선나 | Security Operations & DFIR Portfolio</title>
+  <meta name="description" content="로그와 아티팩트를 근거로 공격 흐름을 해석하는 Security Operations & DFIR Analyst 지망생 강선나의 포트폴리오입니다." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f6f8f8;
+      --surface-strong: #e7f2f1;
+      --heading: #111516;
+      --body: #3f484d;
+      --muted: #7c878b;
+      --border: #dde5e6;
+      --accent: #00a98e;
+      --accent-soft: rgba(0, 169, 142, 0.10);
+      --accent-border: rgba(0, 169, 142, 0.22);
+      --success: #00a98e;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --footer: #111516;
+      --footer-text: #9fb2b0;
+      --radius: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, #06100f 0%, #071b18 28%, #f6f8f8 28%, #ffffff 58%, #e7f8f5 100%);
+      background-attachment: fixed;
+      color: var(--body);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: radial-gradient(rgba(0, 169, 142, 0.10) 1px, transparent 1px);
+      background-size: 28px 28px;
+      animation: grid-drift 26s linear infinite;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(110deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.18) 38%, rgba(0, 169, 142, 0.12) 72%, rgba(255, 255, 255, 0.7) 100%),
+        linear-gradient(180deg, rgba(246, 248, 248, 0), rgba(246, 248, 248, 0.78));
+      background-size: 180% 180%, 100% 100%;
+      animation: ambient-drift 24s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    button {
+      border: 0;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+      width: 100%;
+      height: 2px;
+      transform: scaleX(0);
+      transform-origin: left;
+      background: var(--accent);
+      box-shadow: 0 0 16px rgba(0, 169, 142, 0.42);
+      will-change: transform;
+    }
+
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 6, 6, 0.86);
+      backdrop-filter: blur(14px);
+      transition: background 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    }
+
+    .site-header.is-scrolled {
+      border-color: rgba(0, 169, 142, 0.24);
+      background: rgba(5, 6, 6, 0.94);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+    }
+
+    .container {
+      width: min(100% - 32px, 1120px);
+      margin: 0 auto;
+    }
+
+    .nav {
+      display: flex;
+      height: 64px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      transition: color 160ms ease;
+    }
+
+    .brand:hover {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 160ms ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .menu-button {
+      display: none;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+      color: #ffffff;
+      transition: background 160ms ease, color 160ms ease;
+    }
+
+    .menu-button:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .menu-button svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 112px 0 72px;
+      background:
+        linear-gradient(115deg, rgba(5, 6, 6, 0.98), rgba(5, 6, 6, 0.86)),
+        linear-gradient(135deg, transparent 0 45%, rgba(0, 169, 142, 0.22) 45% 46%, transparent 46%),
+        #050606;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 72% 42%, rgba(0, 169, 142, 0.20) 0%, rgba(0, 169, 142, 0) 58%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 72px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      margin-bottom: 12px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .hero-title {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.03em;
+      color: #ffffff;
+      font-size: clamp(52px, 7.2vw, 92px);
+      font-weight: 850;
+      line-height: 1.02;
+    }
+
+    .hero-title .char-wrap {
+      display: inline-flex;
+      overflow: hidden;
+      line-height: 1.05;
+    }
+
+    .hero-title .char {
+      display: inline-block;
+      opacity: 1;
+      transform: translateY(0);
+      animation: none;
+      animation-delay: 0ms;
+      will-change: transform, opacity;
+    }
+
+    .hero-motion {
+      opacity: 1;
+      transform: translateY(0);
+      animation: none;
+      animation-delay: 0ms;
+      will-change: transform, opacity;
+    }
+
+    .hero-role {
+      margin-top: 16px;
+      color: var(--accent);
+      font-size: clamp(18px, 2vw, 22px);
+      font-weight: 750;
+    }
+
+    .hero-copy {
+      max-width: 680px;
+      margin-top: 24px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 17px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 750;
+      padding: 4px 10px;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .tag:hover {
+      border-color: var(--accent);
+      background: rgba(0, 169, 142, 0.13);
+      transform: translateY(-1px);
+    }
+
+    .hero-tags .tag {
+      opacity: 1;
+      transform: translateY(0);
+      animation: none;
+    }
+
+    .hero-tags .tag:nth-child(1) { animation-delay: 820ms; }
+    .hero-tags .tag:nth-child(2) { animation-delay: 900ms; }
+    .hero-tags .tag:nth-child(3) { animation-delay: 980ms; }
+    .hero-tags .tag:nth-child(4) { animation-delay: 1060ms; }
+    .hero-tags .tag:nth-child(5) { animation-delay: 1140ms; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 40px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 18px;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .button-primary {
+      background: var(--accent);
+      color: #050606;
+      box-shadow: 0 8px 18px rgba(0, 169, 142, 0.20);
+    }
+
+    .button-primary:hover {
+      background: #14bea6;
+      box-shadow: 0 12px 24px rgba(0, 169, 142, 0.26);
+    }
+
+    .button-secondary {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .button-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .profile-visual {
+      display: grid;
+      gap: 14px;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      animation: none;
+      animation-delay: 0ms;
+      will-change: transform, opacity;
+    }
+
+    .profile-frame {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      aspect-ratio: 3 / 4;
+      transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
+    }
+
+    .profile-frame:hover {
+      border-color: #a8c9c3;
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-3px);
+    }
+
+    .profile-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      transition: transform 420ms ease;
+    }
+
+    .profile-frame:hover img {
+      transform: scale(1.035);
+    }
+
+    .profile-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      color: var(--accent);
+      font-size: 42px;
+      font-weight: 850;
+      background:
+        linear-gradient(135deg, rgba(0, 169, 142, 0.13), rgba(5, 150, 105, 0.1)),
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.72) 0 10px, rgba(238,242,247,0.72) 10px 20px);
+    }
+
+    .profile-note {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-stat {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .mini-stat:hover {
+      border-color: #a8c9c3;
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .mini-stat strong {
+      display: block;
+      color: #ffffff;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .mini-stat span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .section {
+      padding: 96px 0;
+    }
+
+    .section-narrow {
+      width: min(100% - 32px, 880px);
+      margin: 0 auto;
+    }
+
+    .section-head {
+      margin-bottom: 34px;
+    }
+
+    .section-number {
+      margin-bottom: 6px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .section-title {
+      color: var(--heading);
+      font-size: clamp(28px, 4vw, 36px);
+      font-weight: 850;
+      line-height: 1.2;
+    }
+
+    .section-copy {
+      max-width: 680px;
+      margin-top: 12px;
+      color: var(--body);
+      font-size: 15px;
+    }
+
+    .tabs,
+    .problem-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .tab,
+    .problem-tab {
+      min-height: 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 14px;
+      transition: transform 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .tab:hover,
+    .tab.is-active,
+    .problem-tab:hover,
+    .problem-tab.is-active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .tab:hover,
+    .problem-tab:hover {
+      transform: translateY(-1px);
+    }
+
+    .tab.is-active,
+    .problem-tab.is-active {
+      box-shadow: 0 8px 18px rgba(0, 169, 142, 0.20);
+    }
+
+    .problem-tab small {
+      margin-left: 6px;
+      color: currentColor;
+      font-size: 10px;
+      opacity: 0.68;
+    }
+
+    .project-card,
+    .info-card,
+    .contact-card,
+    .timeline-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: var(--shadow);
+      transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .project-card:hover,
+    .info-card:hover,
+    .contact-card:hover,
+    .timeline-card:hover {
+      border-color: #a8c9c3;
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .project-card {
+      display: none;
+      padding: 28px;
+    }
+
+    .project-card.is-ongoing {
+      border-color: rgba(217, 119, 6, 0.32);
+      background:
+        linear-gradient(135deg, rgba(255, 251, 235, 0.78), rgba(255, 255, 255, 0.9) 42%),
+        rgba(255, 255, 255, 0.84);
+    }
+
+    .project-card.is-ongoing .badge {
+      border-color: rgba(217, 119, 6, 0.34);
+      background: rgba(217, 119, 6, 0.1);
+      color: var(--warning);
+    }
+
+    .project-card.is-ongoing .role-pill {
+      border-color: rgba(217, 119, 6, 0.3);
+      background: rgba(217, 119, 6, 0.08);
+      color: var(--warning);
+    }
+
+    .project-card.is-ongoing .role-pill.is-completed {
+      border-color: rgba(0, 169, 142, 0.30);
+      background: rgba(0, 169, 142, 0.10);
+      color: var(--accent);
+    }
+
+    .project-card.is-ongoing .role-pill.is-progress {
+      border-color: rgba(217, 119, 6, 0.3);
+      background: rgba(217, 119, 6, 0.08);
+      color: var(--warning);
+    }
+
+    .status-dot {
+      display: inline-flex;
+      width: 7px;
+      height: 7px;
+      margin-right: 7px;
+      border-radius: 999px;
+      background: var(--warning);
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.12);
+    }
+
+    .project-card.is-active {
+      display: block;
+      animation: card-in 430ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .project-date {
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .project-title-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .project-title {
+      color: var(--heading);
+      font-size: 24px;
+      font-weight: 850;
+      line-height: 1.25;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+    }
+
+    .project-summary {
+      margin-bottom: 16px;
+      color: var(--body);
+      font-size: 15px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 12px;
+      margin-bottom: 24px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .meta span:not(:last-child)::after {
+      content: "";
+      display: inline-block;
+      width: 3px;
+      height: 3px;
+      margin-left: 12px;
+      border-radius: 50%;
+      background: var(--border);
+      vertical-align: middle;
+    }
+
+    .story-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .story-box {
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      background: rgba(247, 249, 252, 0.78);
+      padding: 15px 16px;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    .story-box:hover {
+      background: rgba(247, 249, 252, 0.96);
+      transform: translateX(2px);
+    }
+
+    .story-box.problem {
+      border-left-color: var(--danger);
+    }
+
+    .story-box.result {
+      border-left-color: var(--success);
+    }
+
+    .story-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .story-box.problem .story-label {
+      color: var(--danger);
+    }
+
+    .story-box.action .story-label {
+      color: var(--accent);
+    }
+
+    .story-box.result .story-label {
+      color: var(--success);
+    }
+
+    .number-list {
+      display: grid;
+      gap: 8px;
+      color: var(--body);
+      font-size: 14px;
+      list-style: none;
+    }
+
+    .number-list li {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 8px;
+    }
+
+    .number-list li span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .number-list b {
+      color: var(--heading);
+      font-weight: 800;
+    }
+
+    .number-list em {
+      color: var(--accent);
+      font-style: normal;
+      font-weight: 850;
+      text-align: right;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 22px;
+      list-style: none;
+    }
+
+    .feature-heading {
+      margin-bottom: 12px;
+      color: var(--heading);
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .feature-list li {
+      display: grid;
+      grid-template-columns: 10px 1fr;
+      gap: 10px;
+      color: var(--body);
+      font-size: 14px;
+    }
+
+    .feature-list li::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin-top: 9px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .role-pill {
+      display: inline-flex;
+      width: fit-content;
+      margin: 2px 0 8px;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 850;
+      padding: 3px 9px;
+    }
+
+    .secops-relevance {
+      margin-top: 20px;
+      border-left: 2px solid var(--accent);
+      color: var(--muted);
+      font-size: 13px;
+      padding-left: 14px;
+    }
+
+    .secops-relevance .story-label {
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .secops-relevance p {
+      margin-bottom: 8px;
+      color: var(--body);
+      font-size: 13px;
+    }
+
+    .skill-tag {
+      border-radius: var(--radius);
+      background: var(--surface-strong);
+      color: var(--body);
+      font-size: 11px;
+      font-weight: 750;
+      padding: 5px 9px;
+      transition: transform 160ms ease, background 160ms ease, color 160ms ease;
+    }
+
+    .skill-tag:hover {
+      background: rgba(0, 169, 142, 0.13);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .project-card.is-active .story-box,
+    .project-card.is-active .feature-list li,
+    .project-card.is-active .skill-tag,
+    .project-card.is-active .secops-relevance {
+      animation: child-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .project-card.is-active .story-box:nth-child(1) { animation-delay: 90ms; }
+    .project-card.is-active .story-box:nth-child(2) { animation-delay: 150ms; }
+    .project-card.is-active .story-box:nth-child(3) { animation-delay: 210ms; }
+    .project-card.is-active .feature-list li:nth-child(1) { animation-delay: 250ms; }
+    .project-card.is-active .feature-list li:nth-child(2) { animation-delay: 300ms; }
+    .project-card.is-active .feature-list li:nth-child(3) { animation-delay: 350ms; }
+    .project-card.is-active .feature-list li:nth-child(4) { animation-delay: 400ms; }
+    .project-card.is-active .feature-list li:nth-child(5) { animation-delay: 450ms; }
+    .project-card.is-active .skill-tag:nth-child(1) { animation-delay: 360ms; }
+    .project-card.is-active .skill-tag:nth-child(2) { animation-delay: 400ms; }
+    .project-card.is-active .skill-tag:nth-child(3) { animation-delay: 440ms; }
+    .project-card.is-active .skill-tag:nth-child(4) { animation-delay: 480ms; }
+    .project-card.is-active .skill-tag:nth-child(5) { animation-delay: 520ms; }
+    .project-card.is-active .skill-tag:nth-child(6) { animation-delay: 560ms; }
+    .project-card.is-active .skill-tag:nth-child(7) { animation-delay: 600ms; }
+    .project-card.is-active .skill-tag:nth-child(8) { animation-delay: 640ms; }
+    .project-card.is-active .skill-tag:nth-child(9) { animation-delay: 680ms; }
+    .project-card.is-active .skill-tag:nth-child(10) { animation-delay: 720ms; }
+    .project-card.is-active .secops-relevance { animation-delay: 780ms; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .problem-panel {
+      display: none;
+    }
+
+    .problem-panel.is-active {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .problem-card {
+      min-width: 0;
+      padding: 22px;
+    }
+
+    .problem-card .story-box {
+      min-width: 0;
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .problem-card .story-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .problem-note {
+      margin-top: 8px;
+      border-left: 2px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      padding-left: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .problem-highlight {
+      margin-top: 10px;
+      color: var(--heading);
+      font-size: 13px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .problem-empty {
+      min-height: 220px;
+      border-style: dashed;
+      background: rgba(255, 255, 255, 0.56);
+    }
+
+    .problem-panel.is-active .problem-card {
+      animation: child-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .problem-panel.is-active .problem-card:nth-child(1) { animation-delay: 80ms; }
+    .problem-panel.is-active .problem-card:nth-child(2) { animation-delay: 150ms; }
+
+    .info-card {
+      padding: 22px;
+    }
+
+    .info-card h3 {
+      color: var(--heading);
+      font-size: 18px;
+      font-weight: 850;
+      margin-bottom: 10px;
+    }
+
+    .info-card p {
+      color: var(--body);
+      font-size: 14px;
+    }
+
+    .info-card .tag-list {
+      margin-top: 18px;
+    }
+
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .security-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 100%;
+    }
+
+    .security-category {
+      display: inline-flex;
+      width: fit-content;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 850;
+      padding: 3px 9px;
+    }
+
+    .security-card h3 {
+      margin-bottom: 0;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .security-card p {
+      line-height: 1.75;
+    }
+
+    .security-outcome {
+      margin-top: auto;
+      border-left: 2px solid var(--accent);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      padding-left: 12px;
+    }
+
+    .security-outcome b {
+      color: var(--accent);
+      font-size: 10px;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .table-card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: var(--shadow);
+    }
+
+    .table-card.reveal.is-visible .skill-row {
+      animation: row-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .table-card.reveal.is-visible .skill-row:nth-child(1) { animation-delay: 80ms; }
+    .table-card.reveal.is-visible .skill-row:nth-child(2) { animation-delay: 150ms; }
+    .table-card.reveal.is-visible .skill-row:nth-child(3) { animation-delay: 220ms; }
+
+    .skill-row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      border-bottom: 1px solid var(--border);
+      transition: background 160ms ease;
+    }
+
+    .skill-row:hover {
+      background: rgba(247, 249, 252, 0.86);
+    }
+
+    .skill-row:last-child {
+      border-bottom: 0;
+    }
+
+    .skill-name {
+      padding: 16px 18px;
+      color: var(--heading);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .skill-desc {
+      border-left: 1px solid var(--border);
+      padding: 16px 18px;
+      color: var(--body);
+      font-size: 14px;
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .timeline:has(.is-visible)::before {
+      background: linear-gradient(var(--accent), var(--border));
+      animation: line-grow 900ms ease both;
+      transform-origin: top;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 34px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: 1px;
+      top: 10px;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-border);
+    }
+
+    .timeline-item.is-visible::before {
+      animation: marker-pop 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .timeline-card {
+      padding: 18px;
+    }
+
+    .timeline-card details {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .timeline-card summary {
+      display: inline-flex;
+      min-height: 30px;
+      align-items: center;
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      list-style: none;
+      padding: 4px 10px;
+      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+    }
+
+    .timeline-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .timeline-card summary:hover {
+      border-color: var(--accent);
+      background: rgba(0, 169, 142, 0.13);
+      transform: translateY(-1px);
+    }
+
+    .timeline-card details[open] summary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .timeline-card details p {
+      margin-top: 10px;
+      color: var(--body);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .timeline-date {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .timeline-card h3 {
+      margin-top: 4px;
+      color: var(--heading);
+      font-size: 16px;
+      font-weight: 850;
+    }
+
+    .timeline-card p {
+      margin-top: 4px;
+      color: var(--body);
+      font-size: 14px;
+    }
+
+    .subsection-title {
+      margin: 44px 0 18px;
+      color: var(--heading);
+      font-size: 20px;
+      font-weight: 850;
+    }
+
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .cert-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .cert-card:hover {
+      border-color: #a8c9c3;
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .cert-card h3 {
+      color: var(--heading);
+      font-size: 15px;
+      font-weight: 850;
+      line-height: 1.35;
+    }
+
+    .cert-card p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    #contact .section-narrow {
+      width: min(100% - 32px, 1120px);
+    }
+
+    .contact-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      padding: 18px;
+    }
+
+    .contact-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+      color: var(--accent);
+      transition: transform 180ms ease, background 160ms ease, color 160ms ease;
+    }
+
+    .contact-card:hover .contact-icon {
+      background: var(--accent);
+      color: #ffffff;
+      transform: scale(1.04);
+    }
+
+    .contact-icon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .contact-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .contact-value {
+      margin-top: 2px;
+      color: var(--heading);
+      font-size: 14px;
+      word-break: break-all;
+    }
+
+    .footer {
+      position: relative;
+      z-index: 1;
+      background: var(--footer);
+      padding: 42px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .footer strong {
+      display: block;
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .footer span,
+    .footer a {
+      color: var(--footer-text);
+      font-size: 13px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+    }
+
+    .footer a:hover {
+      color: #ffffff;
+    }
+
+    .reveal {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--reveal-delay, 0ms);
+      will-change: transform, opacity;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes grid-drift {
+      from { background-position: 0 0; }
+      to { background-position: 28px 28px; }
+    }
+
+    @keyframes ambient-drift {
+      0% { background-position: 0% 20%, 0 0; }
+      100% { background-position: 100% 80%, 0 0; }
+    }
+
+    @keyframes letter-rise {
+      0% {
+        opacity: 0;
+        transform: translateY(100%);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes hero-fade {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes visual-in {
+      0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes card-in {
+      0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes child-rise {
+      0% {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes row-in {
+      0% {
+        opacity: 0;
+        transform: translateX(-18px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes line-grow {
+      0% { transform: scaleY(0); }
+      100% { transform: scaleY(1); }
+    }
+
+    @keyframes marker-pop {
+      0% {
+        opacity: 0;
+        transform: scale(0.4);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .nav-links {
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-8px);
+        border-bottom: 1px solid rgba(0, 169, 142, 0.24);
+        background: rgba(5, 6, 6, 0.96);
+        padding: 0 16px;
+        transition: max-height 240ms ease, opacity 180ms ease, transform 220ms ease, padding 220ms ease;
+      }
+
+      .nav-links.is-open {
+        max-height: 360px;
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+        padding: 8px 16px 14px;
+      }
+
+      .nav-links a {
+        padding: 12px 0;
+      }
+
+      .menu-button {
+        display: inline-flex;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 42px;
+      }
+
+      .profile-visual {
+        max-width: 360px;
+      }
+
+      .split-grid,
+      .security-grid,
+      .contact-grid,
+      .cert-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .container,
+      .section-narrow {
+        width: min(100% - 24px, 880px);
+      }
+
+      .hero {
+        padding-top: 100px;
+      }
+
+      .section {
+        padding: 72px 0;
+      }
+
+      .project-card {
+        padding: 20px;
+      }
+
+      .profile-note,
+      .skill-row {
+        grid-template-columns: 1fr;
+      }
+
+      .skill-desc {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
+      }
+
+      .reveal,
+      .hero-motion,
+      .profile-visual,
+      .hero-title .char {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container">
+      <nav class="nav" aria-label="주요 메뉴">
+        <a class="brand" href="#">강선나</a>
+        <button class="menu-button" type="button" aria-label="메뉴 열기" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="nav-links">
+          <a href="#projects">Projects</a>
+          <a href="#problem-solving">Problem Solving</a>
+          <a href="#security">Security</a>
+          <a href="#learning">Education & Activities</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <p class="eyebrow hero-motion" style="--motion-delay: 120ms">PORTFOLIO</p>
+          <h1 class="hero-title" data-split-title>강선나</h1>
+          <p class="hero-role hero-motion" style="--motion-delay: 520ms">Aspiring Security Operations & DFIR Analyst</p>
+          <p class="hero-copy hero-motion" style="--motion-delay: 620ms">
+            처음 보는 기술과 환경도 구조를 파악하며 끝까지 따라잡는 것을 중요하게 생각합니다. 
+            컴퓨터공학 기반 위에 네트워크, 시스템, 보안 분석 경험을 쌓아왔고, 로그와 아티팩트를 근거로 문제의 흐름을 해석하는 역량을 키워가고 있습니다.
+          </p>
+          <div class="tag-list hero-tags" aria-label="핵심 키워드">
+            <span class="tag">Security Operations</span>
+            <span class="tag">DFIR</span>
+            <span class="tag">Threat Detection</span>
+            <span class="tag">자동화</span>
+          </div>
+          <div class="actions hero-motion" style="--motion-delay: 1220ms">
+            <a class="button button-primary" href="#projects">View Projects</a>
+            <a class="button button-secondary" href="cv.html" target="_blank" rel="noreferrer">Download CV</a>
+          </div>
+        </div>
+
+        <aside class="profile-visual" aria-label="프로필 요약">
+          <div class="profile-frame">
+            <img src="profile.jpg" alt="프로필 사진" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" />
+            <div class="profile-fallback">ME</div>
+          </div>
+          <div class="profile-note">
+            <div class="mini-stat">
+              <strong>2+</strong>
+              <span>Projects</span>
+            </div>
+            <div class="mini-stat">
+              <strong>2026</strong>
+              <span>Available</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <div class="section-narrow">
+        <div class="section-head reveal">
+          <p class="section-number">01</p>
+          <h2 class="section-title">Project Experience</h2>
+          <p class="section-copy"></p>
+        </div>
+
+        <div class="tabs reveal" role="tablist" aria-label="프로젝트 선택">
+          <button class="tab is-active" type="button" data-project="project-1">TRACER</button>
+          <button class="tab" type="button" data-project="project-2">News Event Extraction</button>
+          <button class="tab" type="button" data-project="project-3">K8S Evidence Trace</button>
+        </div>
+
+        <article class="project-card is-active reveal" id="project-1">
+          <p class="project-date">2025.12 ~ 2026.02</p>
+          <div class="project-title-line">
+            <h3 class="project-title">TRACER</h3>
+            <span class="badge">토스뱅크 부트캠프 프로젝트 경진대회 최우수상 (2026.02)</span>
+          </div>
+          <p class="project-summary">침해사고 아티팩트 간 인과관계를 자동으로 연결하는 Windows 포렌식 분석 도구</p>
+          <div class="meta">
+            <span>팀원 (Rule Engine / Threat Intelligence 연동)</span>
+            <span>5인 팀</span>
+            <span>기여도 ~20% (룰 설계, Sigma 탐지, MISP/VirusTotal 연동, 보고서 작성)</span>
+          </div>
+
+          <div class="story-grid">
+            <section class="story-box problem">
+              <span class="story-label">PROBLEM</span>
+              <p class="project-summary">수동 분석 시 분석가 간 편차 발생:</p>
+              <ol class="number-list">
+                <li><em>1.</em><span><b>아티팩트 누락:</b> Prefetch-MFT 연결을 놓쳐 실행 이력 미탐지</span></li>
+                <li><em>2.</em><span><b>미탐:</b> 악성 프로세스의 네트워크 연결을 정상으로 오판</span></li>
+                <li><em>3.</em><span><b>시간 편차:</b> 숙련도에 따라 약 2시간~8시간 이상 차이</span></li>
+              </ol>
+            </section>
+            <section class="story-box action">
+              <span class="story-label">ACTION</span>
+              <span class="role-pill">Rule & Detection</span>
+              <ol class="number-list">
+                <li><em>1.</em><span>YAML 기반 약 95개 연결 규칙 설계(Sysmon 35개 + Non-Sysmon 60개) → 21종 아티팩트 인과관계 자동 연결</span></li>
+                <li><em>2.</em><span>Sigma Rule 기반 탐지 로직 구성에 참여하고 탐지 결과를 MITRE ATT&CK 관점으로 해석</span></li>
+                <li><em>3.</em><span>MISP, VirusTotal 연동 기능에 참여해 탐지 결과를 외부 위협 정보와 연결하는 흐름 구성</span></li>
+                <li><em>4.</em><span>탐지 결과, 외부 위협 정보, 분석 흐름을 바탕으로 프로젝트 보고서 전체 작성</span></li>
+              </ol>
+              <span class="role-pill">Collaboration</span>
+              <ol class="number-list" start="5">
+                <li><em>5.</em><span>팀 내 룰 설계 및 위협 인텔리전스 연동 파트를 맡아 기능 흐름과 산출물 정리에 기여</span></li>
+                <li><em>6.</em><span>발표와 평가에 필요한 기술적 근거를 보고서 형태로 구조화</span></li>
+              </ol>
+            </section>
+            <section class="story-box result">
+              <span class="story-label">RESULT</span>
+              <ol class="number-list">
+                <li><em>1.</em><span>토스뱅크 부트캠프 경진대회 최우수상 수상</span></li>
+                <li><em>2.</em><span>수동 분석 대비 약 70% 시간 단축 추정 (수동 약 8시간 → TRACER 약 2~3분)</span></li>
+                <li><em>3.</em><span>14→21종 아티팩트 확장 → 파일리스 공격의 초기 유입(T1566)~지속성 확보(T1547) Kill Chain 전 단계 커버리지 달성</span></li>
+              </ol>
+            </section>
+          </div>
+
+          <div class="feature-heading">Features</div>
+          <ul class="feature-list">
+            <li>Rule 엔진 설계 참여: YAML 기반 약 95개 연결 규칙(Sysmon 35개 + Non-Sysmon 60개). Sysmon 환경은 ProcessGuid 기반 확정적 인과관계, Non-Sysmon 환경은 신뢰도(h/m/l) 계층 구조 + auto_expand 연쇄 탐색으로 상관관계 연결</li>
+            <li>21종 아티팩트 연결 기준: ProcessGuid, PID, 파일 경로(=/LIKE), MFT Entry ID, 타임스탬프 순서, LogonId, USN Reason, CommandLine, URL/Domain 등 14종 조건식 기반 매칭</li>
+            <li>Sigma Rule 탐지 + ATT&CK 매핑 참여: Sigma 룰 매칭 → ATT&CK ID 자동 태깅 → 탐지 결과를 공격 기법 관점으로 분류</li>
+            <li>MISP/VirusTotal 연동 참여: IOC와 탐지 결과를 외부 위협 정보와 연결해 평판, 악성 여부, 관련 인텔리전스 확인 흐름 구성</li>
+            <li>보고서 전체 작성: 사건 개요, IOC 목록, ATT&CK 매핑, 분석 결과, 대응 권고사항을 평가용 산출물로 정리</li>
+          </ul>
+
+          <div class="skill-tags">
+            <span class="skill-tag">Python</span>
+            <span class="skill-tag">FastAPI</span>
+            <span class="skill-tag">Vue 3</span>
+            <span class="skill-tag">Velociraptor</span>
+            <span class="skill-tag">VQL</span>
+            <span class="skill-tag">Vis.js</span>
+            <span class="skill-tag">Sigma Rule</span>
+            <span class="skill-tag">MITRE ATT&CK</span>
+            <span class="skill-tag">MISP</span>
+            <span class="skill-tag">VirusTotal</span>
+          </div>
+          <div class="secops-relevance">
+            <span class="story-label">SECOPS RELEVANCE</span>
+            <p>DFIR 실무 직접 적용 가능:</p>
+            <ol class="number-list">
+              <li><em>1.</em><span><b>초동 대응:</b> Velociraptor로 21종 아티팩트 원격 수집·즉시 분석</span></li>
+              <li><em>2.</em><span><b>타임라인 구성:</b> 5가지 시간 형식 자동 정규화</span></li>
+              <li><em>3.</em><span><b>IOC 검증:</b> MISP/VirusTotal 연동으로 탐지 결과를 외부 위협 정보와 연결</span></li>
+              <li><em>4.</em><span><b>보고서:</b> 전체 분석 결과를 사건 개요, IOC, ATT&CK 매핑, 대응 권고사항 중심으로 작성</span></li>
+              <li><em>5.</em><span><b>TTP 분석:</b> ATT&CK 자동 매핑으로 공격 그룹 프로파일링</span></li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="project-card reveal" id="project-2">
+          <p class="project-date">2023.05</p>
+          <div class="project-title-line">
+            <h3 class="project-title">Chinese News Event Extraction with Machine Learning</h3>
+            <span class="badge">중국어 NLP 졸업논문</span>
+          </div>
+          <p class="project-summary">중국어 기업 뉴스에서 사건 정보를 계층적으로 추출하고, 전처리·TF-IDF·머신러닝 모델 비교를 통해 최적 분류 모델을 검증한 NLP 연구</p>
+          <div class="meta">
+            <span>개인 연구 (졸업논문)</span>
+            <span>컴퓨터과학 전공</span>
+            <span>중국어 NLP / 텍스트 분류</span>
+          </div>
+          <div class="story-grid">
+            <section class="story-box problem">
+              <span class="story-label">PROBLEM</span>
+              <ol class="number-list">
+                <li><em>1.</em><span><b>중국어 텍스트 특성:</b> 어휘 다의성, 분절 기준, 조합 규칙 때문에 기업 뉴스 이벤트를 안정적으로 분류하기 어려움</span></li>
+                <li><em>2.</em><span><b>이벤트 구조화 필요:</b> 기업 리스크, 시장 변화, 평판 변동, 사법 이슈를 빠르게 파악하려면 뉴스 사건을 계층적으로 정리할 필요가 있었음</span></li>
+                <li><em>3.</em><span><b>모델 선택 문제:</b> 기업 뉴스 이벤트 추출에 적합한 전통적 머신러닝 모델과 성능 지표를 비교 검증해야 했음</span></li>
+              </ol>
+            </section>
+            <section class="story-box action">
+              <span class="story-label">ACTION</span>
+              <span class="role-pill">Data Pipeline</span>
+              <ol class="number-list">
+                <li><em>1.</em><span>기업 뉴스 이벤트를 1차/2차 계층으로 설계하고 재무, 경영, 평판 변동, 사법 이벤트 중심으로 분류 체계 구성</span></li>
+                <li><em>2.</em><span>중국어 데이터 정제, 분절, 품사 태깅, 불용어 제거, 저빈도/노이즈 필터링으로 학습 가능한 텍스트 데이터셋 구성</span></li>
+                <li><em>3.</em><span>TF-IDF 기반 특징 벡터를 생성해 뉴스 문서의 핵심 단어 중요도를 수치화</span></li>
+              </ol>
+              <span class="role-pill">Model Evaluation</span>
+              <ol class="number-list" start="4">
+                <li><em>4.</em><span>SVM, Naive Bayes, Random Forest를 동일 조건에서 학습·평가하고 정확도, 재현율, F1, 학습/예측 시간을 비교</span></li>
+                <li><em>5.</em><span>샘플 수가 100개 미만인 이벤트 유형을 제외해 데이터 불균형과 과적합 가능성을 줄이는 실험 기준 설정</span></li>
+              </ol>
+            </section>
+            <section class="story-box result">
+              <span class="story-label">RESULT</span>
+              <ol class="number-list">
+                <li><em>1.</em><span>SVM 모델이 1차 이벤트 정확도 94.12%, 2차 이벤트 평균 정확도 95.01%로 가장 우수한 성능을 보임</span></li>
+                <li><em>2.</em><span>SVM은 1차/2차 이벤트 평균 재현율 0.92/0.90으로 Naive Bayes, Random Forest 대비 안정적인 탐지 성능을 보임</span></li>
+                <li><em>3.</em><span>Naive Bayes는 학습·예측 시간이 가장 짧아 속도 중심 환경에서의 활용 가능성을 확인</span></li>
+                <li><em>4.</em><span>뉴스 데이터 기반 리스크 평가, 여론 분석, 기업 의사결정 지원으로 확장 가능한 NLP 분석 경험 확보</span></li>
+              </ol>
+            </section>
+          </div>
+          <div class="feature-heading">Features</div>
+          <ul class="feature-list">
+            <li>계층적 이벤트 분류: 기업 뉴스를 1차 이벤트와 2차 이벤트로 나누어 재무, 경영, 평판 변동, 사법 사건 등으로 구조화</li>
+            <li>중국어 NLP 전처리: 텍스트 정제, 분절, 품사 태깅, 불용어 제거, 동의어/노이즈 처리로 모델 입력 품질 개선</li>
+            <li>TF-IDF 특징 추출: 단어 빈도와 역문서 빈도를 기반으로 기업 뉴스 문서의 핵심 특징을 벡터화</li>
+            <li>모델 비교 실험: SVM, Naive Bayes, Random Forest의 정확도, 재현율, F1, 학습 시간, 예측 시간을 비교 분석</li>
+            <li>성능 해석: SVM은 정확도와 재현율에서 강점, Naive Bayes는 속도에서 강점이 있음을 실험 결과로 정리</li>
+          </ul>
+          <div class="skill-tags">
+            <span class="skill-tag">Python</span>
+            <span class="skill-tag">Chinese NLP</span>
+            <span class="skill-tag">Text Classification</span>
+            <span class="skill-tag">TF-IDF</span>
+            <span class="skill-tag">SVM</span>
+            <span class="skill-tag">Naive Bayes</span>
+            <span class="skill-tag">Random Forest</span>
+            <span class="skill-tag">Data Preprocessing</span>
+            <span class="skill-tag">Model Evaluation</span>
+          </div>
+          <div class="secops-relevance">
+            <span class="story-label">DATA ANALYSIS RELEVANCE</span>
+            <p>보안 분석 직무와 연결 가능한 데이터 분석 역량:</p>
+            <ol class="number-list">
+              <li><em>1.</em><span><b>비정형 텍스트 처리:</b> 뉴스 문서처럼 구조화되지 않은 데이터를 정제하고 분석 가능한 형태로 변환</span></li>
+              <li><em>2.</em><span><b>분류 모델 평가:</b> 정확도, 재현율, F1 등 지표를 기준으로 모델 성능을 비교하고 해석</span></li>
+              <li><em>3.</em><span><b>위험 신호 추출:</b> 기업 뉴스에서 리스크·평판·사법 이벤트를 식별하는 방식은 위협 인텔리전스 분석과도 연결 가능</span></li>
+              <li><em>4.</em><span><b>근거 기반 보고:</b> 실험 설계, 결과 비교, 한계와 개선 방향을 논문 형태로 정리</span></li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="project-card is-ongoing reveal" id="project-3">
+          <p class="project-date">2026.05 ~</p>
+          <div class="project-title-line">
+            <h3 class="project-title">K8S EVIDENCE TRACE</h3>
+            <span class="badge"><span class="status-dot"></span>진행 중</span>
+          </div>
+          <p class="project-summary">정보보안 엔지니어 부트캠프 팀원들과 이어가고 있는 진행 중 프로젝트로, Kubernetes 환경에서 빠르게 생성·삭제되는 Pod의 네트워크 흐름과 시스템 행위 흔적을 더 잘 포착하고 이벤트 간 인과관계를 연결하는 방법을 탐색하는 보안 분석 프로젝트</p>
+          <div class="meta">
+            <span>팀원</span>
+            <span>4인 팀</span>
+          </div>
+
+          <div class="story-grid">
+            <section class="story-box problem">
+              <span class="story-label">PROBLEM</span>
+              <ol class="number-list">
+                <li><em>1.</em><span><b>휘발적인 Pod 흔적:</b> 컨테이너와 Pod는 생성·삭제가 빠르기 때문에 사고 이후 로그와 행위 흔적을 놓치기 쉬움</span></li>
+                <li><em>2.</em><span><b>복잡한 내부 통신:</b> Pod 간 통신이 짧고 빈번하게 발생해 단일 로그만으로는 공격 흐름을 재구성하기 어려움</span></li>
+                <li><em>3.</em><span><b>인과관계 분석 필요:</b> 네트워크 이벤트와 시스템 호출을 함께 보며 어떤 행위가 어떤 통신으로 이어졌는지 연결할 방법이 필요함</span></li>
+              </ol>
+            </section>
+            <section class="story-box action">
+              <span class="story-label">ACTION</span>
+              <span class="role-pill is-completed">완료한 부분</span>
+              <ol class="number-list">
+                <li><em>1.</em><span>실험 환경으로 사용할 결제 시스템 인프라를 외부 구간, DMZ, 업무망, 결제 구간, 계정계, 원장 보안구간으로 나누어 설계</span></li>
+                <li><em>2.</em><span>각 구간의 보안 경계와 서비스 흐름을 정리하고, 컨테이너 침해사고 분석에 필요한 관측 지점을 검토</span></li>
+                <li><em>3.</em><span>Cilium/Hubble로 Pod 간 네트워크 흐름을 보고, Tetragon으로 컨테이너 내부 시스템 행위를 확인하는 방향으로 범위 정리</span></li>
+              </ol>
+              <span class="role-pill is-progress">진행 중</span>
+              <ol class="number-list" start="4">
+                <li><em>4.</em><span>웹서버와 netshoot으로 가벼운 통신을 발생시키고 Hubble에서 Pod 간 네트워크 이벤트가 남는지 확인 중</span></li>
+                <li><em>5.</em><span>웹서버에 요청을 보낸 뒤 Tetragon에서 프로세스 실행과 시스템 이벤트가 관측되는지 확인 중</span></li>
+                <li><em>6.</em><span>수집되는 네트워크/시스템 이벤트를 바탕으로 이후 어떤 공격 시나리오를 재현할지 구상 중</span></li>
+              </ol>
+            </section>
+          </div>
+
+          <div class="skill-tags">
+            <span class="skill-tag">Kubernetes</span>
+            <span class="skill-tag">GKE</span>
+            <span class="skill-tag">Cilium</span>
+            <span class="skill-tag">Hubble</span>
+            <span class="skill-tag">Tetragon</span>
+            <span class="skill-tag">eBPF</span>
+            <span class="skill-tag">netshoot</span>
+            <span class="skill-tag">Evidence Tracing</span>
+            <span class="skill-tag">Container Security</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="problem-solving">
+      <div class="section-narrow">
+        <div class="section-head reveal">
+          <p class="section-number">02</p>
+          <h2 class="section-title">Problem Solving</h2>
+          <p class="section-copy"></p>
+        </div>
+
+        <div class="problem-tabs reveal" role="tablist" aria-label="문제 해결 프로젝트 선택">
+          <button class="problem-tab is-active" type="button" data-problem="problem-tracer">TRACER<small>2</small></button>
+          <button class="problem-tab" type="button" data-problem="problem-news">News Event Extraction<small>1</small></button>
+        </div>
+
+        <div class="problem-panel is-active" id="problem-tracer">
+          <article class="problem-card info-card reveal">
+            <section class="story-box problem">
+              <span class="story-label">ISSUE</span>
+              <p>아티팩트마다 타임스탬프 형식과 파일 경로 표기가 달라 서로 연결되지 않는 문제가 발생</p>
+            </section>
+            <section class="story-box action">
+              <span class="story-label">PROCESS</span>
+              <p class="project-summary">혼재된 형식을 먼저 분류:</p>
+              <ol class="number-list">
+                <li><em>1.</em><span><b>시간:</b> ISO 8601, Unix Epoch, Windows FILETIME, 문자열 등 여러 형식이 함께 존재</span></li>
+                <li><em>2.</em><span><b>경로:</b> Device Path, 드라이브 레터, VOLUME 표기, 대소문자 차이 등으로 동일 파일이 다르게 기록</span></li>
+              </ol>
+              <p class="problem-note">예: Sysmon은 ISO 8601, MFT는 Windows FILETIME, BAM은 Device Path 형태로 기록</p>
+              <p class="problem-highlight">→ 시간은 UTC datetime으로, 경로는 소문자와 슬래시 기준으로 통일하는 정규화 레이어 설계</p>
+            </section>
+            <section class="story-box result">
+              <span class="story-label">SOLUTION</span>
+              <ol class="number-list">
+                <li><em>1.</em><span>타임스탬프 5종 자동 감지·정규화 모듈 구현</span></li>
+                <li><em>2.</em><span>Device Path, 드라이브 레터, UNC 경로를 단일 기준으로 변환하는 경로 정규화 로직 구현</span></li>
+              </ol>
+              <p class="problem-note">\Device\HarddiskVolume3\Windows\System32\cmd.exe → c:/windows/system32/cmd.exe</p>
+            </section>
+          </article>
+
+          <article class="problem-card info-card reveal">
+            <section class="story-box problem">
+              <span class="story-label">ISSUE</span>
+              <p>룰 엔진이 모든 아티팩트를 전수 비교하면서 데이터가 늘어날수록 O(n²) 수준의 성능 저하 발생</p>
+            </section>
+            <section class="story-box action">
+              <span class="story-label">PROCESS</span>
+              <ol class="number-list">
+                <li><em>1.</em><span>아티팩트 전체 쌍을 비교하면 1,000개 기준 약 1,000,000번의 비교가 필요함</span></li>
+                <li><em>2.</em><span>아티팩트를 by_type, ProcessGuid, PID, 파일 경로, MFT Entry, EventID 등 6종 인덱스로 사전 분류</span></li>
+                <li><em>3.</em><span>각 룰의 source_type과 target_type에 해당하는 후보만 탐색하도록 비교 범위 축소</span></li>
+              </ol>
+            </section>
+            <section class="story-box result">
+              <span class="story-label">SOLUTION</span>
+              <ol class="number-list">
+                <li><em>1.</em><span>인덱스 기반 후보 필터링으로 불필요한 비교 횟수를 줄이는 구조로 개선</span></li>
+                <li><em>2.</em><span>실질적 탐색 복잡도를 O(n²) → O(n·k) 형태로 낮춰 대량 아티팩트 분석에 대응</span></li>
+              </ol>
+            </section>
+          </article>
+        </div>
+
+        <div class="problem-panel" id="problem-news" hidden>
+          <article class="problem-card info-card reveal">
+            <section class="story-box problem">
+              <span class="story-label">ISSUE</span>
+              <p>머신러닝 모델(SVM, Naive Bayes, Random Forest)의 초기 성능이 기대 수준에 미치지 못했으며, 하이퍼파라미터 조합에 따라 분류 정확도가 크게 달라지는 문제가 발생</p>
+            </section>
+            <section class="story-box action">
+              <span class="story-label">PROCESS</span>
+              <ol class="number-list">
+                <li><em>1.</em><span>TF-IDF 기반 특징 벡터를 생성한 뒤 SVM, Naive Bayes, Random Forest 모델별 성능 비교</span></li>
+                <li><em>2.</em><span>모델별 하이퍼파라미터(C, max_depth, min_samples_split 등)를 하나씩 수동 변경하며 반복 학습 및 테스트 수행</span></li>
+                <li><em>3.</em><span>수십~수백 개의 파라미터 조합을 반복적으로 검증해야 하는 비효율을 확인</span></li>
+              </ol>
+              <p class="problem-highlight">→ 하이퍼파라미터 조합을 자동으로 변경하며 학습·평가를 반복하는 테스트 자동화 스크립트를 구현</p>
+            </section>
+            <section class="story-box result">
+              <span class="story-label">SOLUTION</span>
+              <ol class="number-list">
+                <li><em>1.</em><span>모델별 하이퍼파라미터 자동 탐색 및 반복 학습 프로세스 구현</span></li>
+                <li><em>2.</em><span>각 파라미터 조합의 정확도 결과를 자동 수집하여 최적의 하이퍼파라미터 선정</span></li>
+                <li><em>3.</em><span>최적 파라미터를 적용하여 최종 모델을 구성하고 기업 뉴스 이벤트 분류 정확도 향상(SVM 최고 정확도 94.12%)</span></li>
+              </ol>
+            </section>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="security">
+      <div class="section-narrow">
+        <div class="section-head reveal">
+          <p class="section-number">03</p>
+          <h2 class="section-title">Security Experience</h2>
+          <p class="section-copy"></p>
+        </div>
+
+        <div class="security-grid">
+          <article class="info-card security-card reveal">
+            <span class="security-category">Threat Intelligence</span>
+            <h3>APT 보고서 79건 분석 및 MITRE ATT&CK 매핑</h3>
+            <p>토스뱅크 부트캠프에서 APT 그룹별 침해사고 보고서 79건을 분석하고, 공격 기법을 MITRE ATT&CK 프레임워크에 매핑했습니다. 그룹별 TTP 패턴을 정리하여 TRACER의 Jaccard 유사도 기반 APT 프로파일링 데이터로 활용했습니다.</p>
+            <div class="skill-tags">
+              <span class="skill-tag">MITRE ATT&CK</span>
+              <span class="skill-tag">Threat Report</span>
+              <span class="skill-tag">TTP Analysis</span>
+            </div>
+            <div class="security-outcome"><b>OUTCOME</b> 공격 기법별 탐지 포인트 도출, 보안 장비 탐지 규칙 설계 시 활용 가능한 위협 분석 관점 확보</div>
+          </article>
+
+          <article class="info-card security-card reveal">
+            <span class="security-category">Threat Detection</span>
+            <h3>SigmaHQ 룰 연동 탐지 엔진 구현</h3>
+            <p>TRACER 프로젝트에서 SigmaHQ 오픈소스 룰셋을 연동하여 탐지 엔진을 구현했습니다. EventID 기반 인덱싱 → modifier 매칭(contains/endswith/startswith) → condition 평가(1 of/all of/and/or/not) 파이프라인으로 악성 행위를 자동 탐지하도록 구성했습니다.</p>
+            <div class="skill-tags">
+              <span class="skill-tag">SigmaHQ</span>
+              <span class="skill-tag">YAML</span>
+              <span class="skill-tag">MITRE ATT&CK</span>
+              <span class="skill-tag">Python</span>
+            </div>
+            <div class="security-outcome"><b>OUTCOME</b> 오픈소스 탐지 룰을 파싱·실행하는 엔진 구현 경험 확보</div>
+          </article>
+
+          <article class="info-card security-card reveal">
+            <span class="security-category">Data Analysis</span>
+            <h3>머신러닝 기반 데이터 분석 및 모델 평가</h3>
+            <p>졸업논문에서 중국어 기업 뉴스 데이터를 전처리하고 TF-IDF 특징 벡터를 생성한 뒤 SVM, Naive Bayes, Random Forest 모델을 비교했습니다. 하이퍼파라미터 조합을 반복 검증하며 정확도, 재현율, F1, 학습·예측 시간을 기준으로 모델 성능을 평가했습니다.</p>
+            <div class="skill-tags">
+              <span class="skill-tag">Machine Learning</span>
+              <span class="skill-tag">TF-IDF</span>
+              <span class="skill-tag">SVM</span>
+              <span class="skill-tag">Model Evaluation</span>
+            </div>
+            <div class="security-outcome"><b>OUTCOME</b> 비정형 텍스트 데이터를 정제·수치화하고, 지표 기반으로 모델 성능을 비교·해석하는 데이터 분석 역량 확보</div>
+          </article>
+
+          <article class="info-card security-card reveal">
+            <span class="security-category">Documentation</span>
+            <h3>보고서·논문 형식의 기술 문서 작성</h3>
+            <p>TRACER 최종 보고서와 졸업논문을 작성하며, 복잡한 기술 내용을 목적, 배경, 분석 근거, 실험 과정, 결과, 한계로 나누어 읽는 사람이 흐름을 따라갈 수 있도록 구조화했습니다. 단순 기록이 아니라 문제의 맥락과 판단 근거가 드러나는 문서 작성 방식을 익혔습니다.</p>
+            <div class="skill-tags">
+              <span class="skill-tag">Technical Writing</span>
+              <span class="skill-tag">Report Writing</span>
+              <span class="skill-tag">Research Writing</span>
+              <span class="skill-tag">Structuring</span>
+            </div>
+            <div class="security-outcome"><b>OUTCOME</b> 분석 내용을 논리적인 문서 흐름으로 정리하고, 독자가 판단 과정을 이해할 수 있게 전달하는 문서화 역량 확보</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="learning">
+      <div class="section-narrow">
+        <div class="section-head reveal">
+          <p class="section-number">04</p>
+          <h2 class="section-title">Education & Activities</h2>
+          <p class="section-copy"></p>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item reveal">
+            <article class="timeline-card">
+              <p class="timeline-date">2025.09 ~ 2026.02</p>
+              <h3>토스뱅크 사이버보안 엔지니어 부트캠프 (공격·방어 기술)</h3>
+              <p>멀티캠퍼스 · 사이버보안 실무 교육</p>
+              <details>
+                <summary>Detail</summary>
+                <p>정보보안 개론, 네트워크 구조와 OSI 7계층, TCP/IP, DMZ, NAT, VPN 등 보안 기초를 학습했습니다. 이후 웹 통신, 데이터베이스, 클라우드 환경 이해를 바탕으로 모의해킹, 침해사고 분석, 취약점 점검, 로그 분석 등 공격과 방어 관점의 실습을 수행했습니다.</p>
+              </details>
+            </article>
+          </div>
+          <div class="timeline-item reveal">
+            <article class="timeline-card">
+              <p class="timeline-date">2023.09 ~ 2025.07</p>
+              <h3>우한대학교 유학생 여자축구동아리</h3>
+              <p>동아리 · 팀 활동</p>
+              <details>
+                <summary>Detail</summary>
+                <p>매주 정기 축구 훈련에 참여하며 팀원들과 협력 및 소통 능력을 강화했습니다. 친목 활동과 경기 준비를 통해 조직 적응력과 책임감을 기를 수 있었고, 교내 학과별 여자 축구대회에서 동상을 수상했습니다.</p>
+              </details>
+            </article>
+          </div>
+          <div class="timeline-item reveal">
+            <article class="timeline-card">
+              <p class="timeline-date">2022.07 ~ 2023.07</p>
+              <h3>우한대학교 한국인유학생회 회장</h3>
+              <p>교내활동 · 유학생회 운영</p>
+              <details>
+                <summary>Detail</summary>
+                <p>한국인 유학생회 회장으로 임원진을 관리하고 역할을 분담했습니다. 정기 회의를 주관하며 학기별 활동 계획을 수립했고, 교류 행사와 지원 프로그램을 기획·운영하며 유학생들의 학교생활 적응을 도왔습니다.</p>
+              </details>
+            </article>
+          </div>
+          <div class="timeline-item reveal">
+            <article class="timeline-card">
+              <p class="timeline-date">2022.07 ~ 2023.07</p>
+              <h3>우한대학교 유학생회 임원</h3>
+              <p>교내활동 · 행사 기획 및 운영</p>
+              <details>
+                <summary>Detail</summary>
+                <p>교내 유학생 행사를 기획하고 운영하며 진행 관리를 담당했습니다. 행사 준비 과정에서 일정 조율, 공지 전달 등 행정 업무를 수행했고, 홍보 포스터와 발표 자료 제작에도 참여했습니다.</p>
+              </details>
+            </article>
+          </div>
+          <div class="timeline-item reveal">
+            <article class="timeline-card">
+              <p class="timeline-date">2022.04 ~ 2022.12</p>
+              <h3>주우한대한민국총영사관 제1기 공공외교 서포터즈</h3>
+              <p>사회활동 · 공공외교 콘텐츠 기획</p>
+              <details>
+                <summary>Detail</summary>
+                <p>한국 문화와 대한민국의 긍정적 이미지를 중국 현지에 알리기 위한 공공외교 콘텐츠를 기획·제작했습니다. 한중 문화 교류와 우호 증진을 목표로 온라인 홍보 콘텐츠를 만들고 총영사관 주관 행사 및 정책 홍보 활동에 참여했습니다.</p>
+              </details>
+            </article>
+          </div>
+          <div class="timeline-item reveal">
+            <article class="timeline-card">
+              <p class="timeline-date">2018.12 ~ 2019.03</p>
+              <h3>필리핀 어학연수</h3>
+              <p>해외경험 · 영어 회화 학습</p>
+              <details>
+                <summary>Detail</summary>
+                <p>중국 유학 전 영어 회화 실력을 기르기 위해 필리핀 어학연수에 참여했습니다. 현지 수업을 통해 기본 영어 의사소통 능력을 향상시키고 해외 환경에 적응하는 경험을 쌓았습니다.</p>
+              </details>
+            </article>
+          </div>
+        </div>
+
+        <h3 class="subsection-title reveal">Certifications</h3>
+        <div class="cert-grid">
+          <article class="cert-card reveal">
+            <h3>NAVER Cloud Platform Certified Associate</h3>
+            <p>NAVER Cloud · 2026.06 취득</p>
+          </article>
+          <article class="cert-card reveal">
+            <h3>新 HSK 6급</h3>
+            <p>한국HSK실시위원회 · 2026.03 취득</p>
+          </article>
+          <article class="cert-card reveal">
+            <h3>정보처리기사</h3>
+            <p>필기 합격 · 실기 7월 예정</p>
+          </article>
+          <article class="cert-card reveal">
+            <h3>정보보안기사</h3>
+            <p>필기 합격 · 실기 7월 예정</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="section-narrow">
+        <div class="section-head reveal">
+          <p class="section-number">05</p>
+          <h2 class="section-title">Contact</h2>
+          <p class="section-copy"></p>
+        </div>
+
+        <div class="contact-grid">
+          <a class="contact-card reveal" href="mailto:pshanna66@gmail.com">
+            <span class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M4 6h16v12H4z" />
+                <path d="m4 7 8 6 8-6" />
+              </svg>
+            </span>
+            <span>
+              <span class="contact-label">Email</span>
+              <span class="contact-value">pshanna66@gmail.com</span>
+            </span>
+          </a>
+          <a class="contact-card reveal" href="https://www.linkedin.com/in/seonna-kang" target="_blank" rel="noreferrer">
+            <span class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6.94 8.9H3.6v10.7h3.34V8.9ZM5.27 4.4a1.94 1.94 0 1 0 0 3.88 1.94 1.94 0 0 0 0-3.88Zm14.33 9.05c0-3.23-1.72-4.73-4.01-4.73-1.85 0-2.68 1.02-3.14 1.73V8.9H9.25v10.7h3.34v-5.29c0-1.39.26-2.73 1.98-2.73 1.7 0 1.72 1.59 1.72 2.82v5.2h3.31v-6.15Z" />
+              </svg>
+            </span>
+            <span>
+              <span class="contact-label">LinkedIn</span>
+              <span class="contact-value">www.linkedin.com/in/seonna-kang</span>
+            </span>
+          </a>
+          <a class="contact-card reveal" href="https://blog.naver.com/code-cat" target="_blank" rel="noreferrer">
+            <span class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M5 4h10a4 4 0 0 1 4 4v12H7a2 2 0 0 1-2-2V4Z" />
+                <path d="M7 18h12M8 8h7M8 12h5" />
+              </svg>
+            </span>
+            <span>
+              <span class="contact-label">Blog</span>
+              <span class="contact-value">https://blog.naver.com/code-cat</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>강선나</strong>
+        <span>Aspiring Security Operations & DFIR Analyst</span>
+      </div>
+      <div class="footer-links">
+        <a href="mailto:pshanna66@gmail.com">Email</a>
+        <a href="https://www.linkedin.com/in/seonna-kang" target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href="https://blog.naver.com/code-cat" target="_blank" rel="noreferrer">Blog</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const progress = document.querySelector(".progress");
+    const header = document.querySelector(".site-header");
+    const menuButton = document.querySelector(".menu-button");
+    const navLinks = document.querySelector(".nav-links");
+    const tabs = document.querySelectorAll(".tab");
+    const projectCards = document.querySelectorAll(".project-card");
+    const problemTabs = document.querySelectorAll(".problem-tab");
+    const problemPanels = document.querySelectorAll(".problem-panel");
+    const revealItems = document.querySelectorAll(".reveal");
+
+    function splitHeroTitle() {
+      const title = document.querySelector("[data-split-title]");
+      if (!title || title.dataset.splitReady === "true") return;
+
+      const text = title.textContent.trim();
+      title.textContent = "";
+
+      Array.from(text).forEach((letter, index) => {
+        const wrap = document.createElement("span");
+        const char = document.createElement("span");
+
+        wrap.className = "char-wrap";
+        char.className = "char";
+        char.style.setProperty("--char-delay", `${180 + index * 90}ms`);
+        char.textContent = letter === " " ? "\u00a0" : letter;
+
+        wrap.appendChild(char);
+        title.appendChild(wrap);
+      });
+
+      title.dataset.splitReady = "true";
+    }
+
+    function applyRevealStagger() {
+      document.querySelectorAll(".section-narrow").forEach((section) => {
+        section.querySelectorAll(".reveal").forEach((item, index) => {
+          item.style.setProperty("--reveal-delay", `${Math.min(index * 70, 280)}ms`);
+        });
+      });
+    }
+
+    function updateProgress() {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = scrollable > 0 ? window.scrollY / scrollable : 0;
+      progress.style.transform = `scaleX(${Math.min(Math.max(ratio, 0), 1)})`;
+      header.classList.toggle("is-scrolled", window.scrollY > 8);
+    }
+
+    menuButton.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("is-open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    navLinks.addEventListener("click", (event) => {
+      if (event.target.matches("a")) {
+        navLinks.classList.remove("is-open");
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    tabs.forEach((tab) => {
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", String(tab.classList.contains("is-active")));
+
+      tab.addEventListener("click", () => {
+        tabs.forEach((item) => item.classList.remove("is-active"));
+        tabs.forEach((item) => item.setAttribute("aria-selected", "false"));
+        projectCards.forEach((card) => {
+          card.classList.remove("is-active");
+          card.setAttribute("hidden", "");
+        });
+
+        tab.classList.add("is-active");
+        tab.setAttribute("aria-selected", "true");
+
+        const activeCard = document.getElementById(tab.dataset.project);
+        activeCard.removeAttribute("hidden");
+        activeCard.classList.add("is-active");
+      });
+    });
+
+    problemTabs.forEach((tab) => {
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", String(tab.classList.contains("is-active")));
+
+      tab.addEventListener("click", () => {
+        problemTabs.forEach((item) => item.classList.remove("is-active"));
+        problemTabs.forEach((item) => item.setAttribute("aria-selected", "false"));
+        problemPanels.forEach((panel) => {
+          panel.classList.remove("is-active");
+          panel.setAttribute("hidden", "");
+        });
+
+        tab.classList.add("is-active");
+        tab.setAttribute("aria-selected", "true");
+
+        const activePanel = document.getElementById(tab.dataset.problem);
+        activePanel.removeAttribute("hidden");
+        activePanel.classList.add("is-active");
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    splitHeroTitle();
+    applyRevealStagger();
+    projectCards.forEach((card) => {
+      if (!card.classList.contains("is-active")) card.setAttribute("hidden", "");
+    });
+    revealItems.forEach((item) => observer.observe(item));
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    updateProgress();
+  </script>
+</body>
+</html>

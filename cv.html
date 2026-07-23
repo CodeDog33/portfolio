@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>강선나 | Security Operations & DFIR CV</title>
+  <meta name="description" content="Security Operations, DFIR, Threat Detection 분야를 지향하는 강선나의 CV입니다." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --ink: #111516;
+      --body: #3f484d;
+      --muted: #7c878b;
+      --line: #dde5e6;
+      --soft: #f6f8f8;
+      --accent: #00a98e;
+      --accent-soft: #e7f8f5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background:
+        linear-gradient(135deg, #06100f 0%, #071b18 28%, #f6f8f8 28%, #ffffff 58%, #e7f8f5 100%);
+      color: var(--body);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      padding: 32px;
+    }
+
+    .page {
+      width: min(100%, 900px);
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
+      padding: 44px;
+    }
+
+    .top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 350px;
+      gap: 34px;
+      align-items: start;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 24px;
+    }
+
+    .intro {
+      display: grid;
+      min-height: 334px;
+      align-content: start;
+    }
+
+    h1 {
+      color: var(--ink);
+      font-size: 34px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .role {
+      margin-top: 8px;
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .summary {
+      max-width: 680px;
+      margin-top: 58px;
+      color: var(--body);
+      font-size: 14px;
+      line-height: 1.82;
+    }
+
+    .contact {
+      display: grid;
+      gap: 7px;
+      width: 100%;
+      color: var(--body);
+      font-size: 13px;
+    }
+
+    .contact > span {
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr);
+      column-gap: 10px;
+      align-items: start;
+    }
+
+    .contact b {
+      color: var(--ink);
+      font-weight: 850;
+    }
+
+    .contact a {
+      color: var(--body);
+      text-decoration: none;
+      white-space: nowrap;
+      word-break: normal;
+    }
+
+    .cv-side {
+      display: grid;
+      gap: 24px;
+      width: 350px;
+      justify-self: end;
+    }
+
+    .cv-photo {
+      overflow: hidden;
+      width: 132px;
+      aspect-ratio: 3 / 4;
+      justify-self: end;
+      border: 1px solid var(--line);
+      background: var(--soft);
+    }
+
+    .cv-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      display: block;
+    }
+
+    section {
+      margin-top: 28px;
+    }
+
+    h2 {
+      color: var(--ink);
+      font-size: 15px;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    h3 {
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    .item {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .body {
+      margin-top: 10px;
+      color: var(--body);
+      font-size: 13.5px;
+    }
+
+    ul {
+      display: grid;
+      gap: 5px;
+      margin-top: 10px;
+      padding-left: 18px;
+      color: var(--body);
+      font-size: 13.5px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      border: 1px solid rgba(0, 169, 142, 0.28);
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 24px;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--line);
+      font-size: 13.5px;
+    }
+
+    .education-block {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .education-block:first-of-type {
+      margin-top: 0;
+    }
+
+    .education-label {
+      background: var(--soft);
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 850;
+      padding: 8px 10px;
+    }
+
+    .education-block .info-table {
+      border-top: 0;
+    }
+
+    .info-table th,
+    .info-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .info-table th {
+      width: 128px;
+      background: var(--soft);
+      color: var(--ink);
+      font-weight: 850;
+    }
+
+    .info-table td {
+      color: var(--body);
+    }
+
+    .plain-list {
+      padding-left: 0;
+      list-style: none;
+    }
+
+    .blank {
+      display: inline-block;
+      min-width: 160px;
+      height: 1em;
+      border-bottom: 1px solid var(--line);
+      vertical-align: -2px;
+    }
+
+    .print-actions {
+      width: min(100%, 900px);
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .print-actions button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #111516;
+      color: #ffffff;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 12px;
+      text-decoration: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .print-actions {
+        display: none;
+      }
+
+      .page {
+        width: 100%;
+        border: 0;
+        box-shadow: none;
+        padding: 18mm;
+      }
+
+      section {
+        break-inside: avoid;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 16px;
+      }
+
+      .page {
+        padding: 26px;
+      }
+
+      .top,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cv-photo {
+        justify-self: start;
+      }
+
+      .cv-side {
+        width: 100%;
+        justify-self: stretch;
+      }
+
+      .intro {
+        min-height: 0;
+      }
+
+      .summary {
+        margin-top: 18px;
+      }
+
+      .contact a {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-actions">
+    <button type="button" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <main class="page">
+    <header class="top">
+      <div class="intro">
+        <h1>강선나</h1>
+        <p class="role">Aspiring Security Operations & DFIR Analyst</p>
+        <p class="summary">
+          낯선 언어와 환경 속에서도 구조를 파악하고 반복해서 이해하며 제 것으로 만들어온 사람입니다.
+          중국에서 컴퓨터공학을 전공하며 전공 지식과 문제 해결 태도를 쌓았고, 보안 프로젝트에서는 로그와 아티팩트가 어떤 행위에서 생성되었는지 근거를 따라 분석했습니다.
+          모르는 대상을 피하기보다 맥락을 확인하고, 흩어진 단서를 연결해 신뢰할 수 있는 분석 결과로 정리하는 보안 분석가로 성장하고자 합니다.
+        </p>
+      </div>
+      <div class="cv-side">
+        <figure class="cv-photo">
+          <img src="profile.jpg" alt="강선나 이력서 사진" />
+        </figure>
+        <address class="contact">
+          <span><b>Email</b>pshanna66@gmail.com</span>
+          <span><b>LinkedIn</b><a href="https://www.linkedin.com/in/seonna-kang" target="_blank" rel="noreferrer">www.linkedin.com/in/seonna-kang</a></span>
+          <span><b>Blog</b><a href="https://blog.naver.com/code-cat" target="_blank" rel="noreferrer">https://blog.naver.com/code-cat</a></span>
+          <span><b>Portfolio</b><a href="https://codedog33.github.io/CodeDog/" target="_blank" rel="noreferrer">https://codedog33.github.io/CodeDog/</a></span>
+        </address>
+      </div>
+    </header>
+
+    <section>
+      <h2>Personal Information</h2>
+      <table class="info-table">
+        <tbody>
+          <tr>
+            <th>한글성명</th>
+            <td>강선나</td>
+            <th>영문성명</th>
+            <td>KANG SEONNA</td>
+          </tr>
+          <tr>
+            <th>생년월일</th>
+            <td>2000.04.07</td>
+            <th>성별</th>
+            <td>여</td>
+          </tr>
+          <tr>
+            <th>국적</th>
+            <td>대한민국</td>
+            <th></th>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Academic Background</h2>
+      <div class="education-block">
+        <div class="education-label">High School</div>
+        <table class="info-table">
+          <tbody>
+            <tr>
+              <th>고등학교명</th>
+              <td>양산여자고등학교</td>
+              <th>학교 소재지</th>
+              <td>경상남도 양산시</td>
+            </tr>
+            <tr>
+              <th>재학기간</th>
+              <td>2016.03 ~ 2019.02</td>
+              <th>졸업구분</th>
+              <td>졸업</td>
+            </tr>
+            <tr>
+              <th>전공계열</th>
+              <td>이과</td>
+              <th></th>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="education-block">
+        <div class="education-label">University</div>
+        <table class="info-table">
+          <tbody>
+            <tr>
+              <th>대학교명</th>
+              <td>Wuhan University</td>
+              <th>학교 소재지</th>
+              <td>중국</td>
+            </tr>
+            <tr>
+              <th>재학기간</th>
+              <td>2019.09 ~ 2025.07</td>
+              <th>졸업구분</th>
+              <td>졸업</td>
+            </tr>
+            <tr>
+              <th>전공</th>
+              <td>컴퓨터공학과</td>
+              <th></th>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Core Keywords</h2>
+      <div class="tags">
+        <span class="tag">Security Operations</span>
+        <span class="tag">DFIR</span>
+        <span class="tag">Threat Detection</span>
+        <span class="tag">Automation</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Project Experience</h2>
+      <article class="item">
+        <h3>TRACER</h3>
+        <p class="meta">2025.12 ~ 2026.02 · 토스뱅크 부트캠프 프로젝트 경진대회 최우수상 · 팀원 · 5인 팀</p>
+        <p class="body">침해사고 아티팩트 간 인과관계를 자동으로 연결하는 Windows 포렌식 분석 도구.</p>
+        <ul>
+          <li>YAML 기반 연결 규칙 설계 참여 및 21종 아티팩트 인과관계 연결 흐름 구성</li>
+          <li>Sigma Rule 기반 탐지와 MITRE ATT&CK 관점의 탐지 결과 해석</li>
+          <li>MISP, VirusTotal 연동 기능에 참여하여 탐지 결과를 외부 위협 정보와 연결</li>
+          <li>탐지 결과, 외부 위협 정보, 분석 흐름을 바탕으로 프로젝트 보고서 작성</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Python</span>
+          <span class="tag">FastAPI</span>
+          <span class="tag">Velociraptor</span>
+          <span class="tag">Sigma Rule</span>
+          <span class="tag">MITRE ATT&CK</span>
+          <span class="tag">MISP</span>
+          <span class="tag">VirusTotal</span>
+        </div>
+      </article>
+
+      <article class="item">
+        <h3>Chinese News Event Extraction with Machine Learning</h3>
+        <p class="meta">2023.05 · 중국어 NLP 졸업논문 · 개인 연구</p>
+        <p class="body">중국어 기업 뉴스에서 사건 정보를 계층적으로 추출하고, 전처리·TF-IDF·머신러닝 모델 비교를 통해 최적 분류 모델을 검증한 NLP 연구.</p>
+        <ul>
+          <li>중국어 데이터 정제, 분절, 불용어 제거, TF-IDF 특징 벡터 생성</li>
+          <li>SVM, Naive Bayes, Random Forest 모델 비교 및 성능 평가</li>
+          <li>하이퍼파라미터 자동 탐색 및 반복 학습 프로세스 구현</li>
+          <li>SVM 최고 정확도 94.12% 확인</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Chinese NLP</span>
+          <span class="tag">TF-IDF</span>
+          <span class="tag">SVM</span>
+          <span class="tag">Model Evaluation</span>
+        </div>
+      </article>
+
+      <article class="item">
+        <h3>K8S EVIDENCE TRACE</h3>
+        <p class="meta">2026.05 ~ · 진행 중 · 팀원 · 4인 팀</p>
+        <p class="body">Kubernetes 환경에서 빠르게 생성·삭제되는 Pod의 네트워크 흐름과 시스템 행위 흔적을 더 잘 포착하고, 이벤트 간 인과관계를 연결하는 방법을 탐색하는 보안 분석 프로젝트.</p>
+        <ul>
+          <li>실험 환경용 결제 시스템 인프라를 보안 구간별로 설계</li>
+          <li>Cilium/Hubble, Tetragon 기반 관측 방향 정리</li>
+          <li>웹서버와 netshoot 테스트 통신을 통해 Hubble/Tetragon 이벤트 확인 진행 중</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Kubernetes</span>
+          <span class="tag">Cilium</span>
+          <span class="tag">Hubble</span>
+          <span class="tag">Tetragon</span>
+          <span class="tag">eBPF</span>
+        </div>
+      </article>
+    </section>
+
+    <section>
+      <h2>Security Experience</h2>
+      <div class="grid">
+        <article class="item">
+          <h3>APT 보고서 79건 분석 및 MITRE ATT&CK 매핑</h3>
+          <p class="body">APT 그룹별 침해사고 보고서를 분석하고 공격 기법을 MITRE ATT&CK 프레임워크에 매핑하여 TTP 분석 관점을 확보했습니다.</p>
+        </article>
+        <article class="item">
+          <h3>SigmaHQ 룰 연동 탐지 엔진 구현</h3>
+          <p class="body">SigmaHQ 오픈소스 룰셋을 연동하여 EventID 인덱싱, modifier 매칭, condition 평가 기반 탐지 흐름을 구성했습니다.</p>
+        </article>
+        <article class="item">
+          <h3>머신러닝 기반 데이터 분석 및 모델 평가</h3>
+          <p class="body">비정형 텍스트 데이터를 정제·수치화하고, 정확도·재현율·F1 등 지표로 모델 성능을 비교했습니다.</p>
+        </article>
+        <article class="item">
+          <h3>보고서·논문 형식의 기술 문서 작성</h3>
+          <p class="body">복잡한 기술 내용을 목적, 배경, 분석 근거, 실험 과정, 결과, 한계로 나누어 문서화했습니다.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Problem Solving</h2>
+      <article class="item">
+        <h3>TRACER - 아티팩트 정규화</h3>
+        <p class="body">서로 다른 타임스탬프와 경로 표기를 단일 기준으로 정규화하여 아티팩트 연결 실패 문제를 줄였습니다.</p>
+      </article>
+      <article class="item">
+        <h3>TRACER - 룰 엔진 탐색 최적화</h3>
+        <p class="body">아티팩트 전수 비교 대신 6종 인덱스 기반 후보 탐색 구조를 적용하여 실질적 탐색 복잡도를 낮췄습니다.</p>
+      </article>
+      <article class="item">
+        <h3>News Event Extraction - 하이퍼파라미터 자동 탐색</h3>
+        <p class="body">반복 학습과 테스트를 자동화하여 모델별 파라미터 조합의 정확도 결과를 수집하고 최적 파라미터를 선정했습니다.</p>
+      </article>
+    </section>
+
+    <section>
+      <h2>Training & Activities</h2>
+      <ul class="plain-list">
+        <li><b>토스뱅크 사이버보안 엔지니어 부트캠프</b> · 멀티캠퍼스 · 2025.09 ~ 2026.02</li>
+        <li><b>우한대학교 유학생 여자축구동아리</b> · 2023.09 ~ 2025.07</li>
+        <li><b>우한대학교 한국인유학생회 회장</b> · 2022.07 ~ 2023.07</li>
+        <li><b>우한대학교 유학생회 임원</b> · 2022.07 ~ 2023.07</li>
+        <li><b>주우한대한민국총영사관 제1기 공공외교 서포터즈</b> · 2022.04 ~ 2022.12</li>
+        <li><b>필리핀 어학연수</b> · 2018.12 ~ 2019.03</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Certifications</h2>
+      <ul class="plain-list">
+        <li><b>NAVER Cloud Platform Certified Associate</b> · NAVER Cloud · 2026.06 취득</li>
+        <li><b>新 HSK 6급</b> · 한국HSK실시위원회 · 2026.03 취득</li>
+        <li><b>정보처리기사</b> · 필기 합격 · 실기 7월 예정</li>
+        <li><b>정보보안기사</b> · 필기 합격 · 실기 7월 예정</li>
+      </ul>
+    </section>
+
+  </main>
+</body>
+</html>
